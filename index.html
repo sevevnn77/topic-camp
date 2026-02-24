@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TopicCamp - 话题纵深专题</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #00a8cc;
+            --secondary: #7c3aed;
+            --accent: #f59e0b;
+            --bg-dark: #0a0a0f;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-hover: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --text-sub: rgba(255, 255, 255, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: -1;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+
+        /* 头部 */
+        .header {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+        }
+
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand { font-weight: 600; font-size: 18px; }
+        .brand span { color: var(--primary); }
+
+        /* 模块通用 */
+        .module { padding: 48px 0; border-bottom: 1px solid var(--border); }
+        .module:last-child { border-bottom: none; }
+
+        .module-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .module-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .module-title h2 { font-size: 20px; font-weight: 600; }
+        .module-title p { font-size: 14px; color: var(--text-muted); }
+
+        /* ========== ① 话题锚点 ========== */
+        .anchor-module { padding-top: 64px; }
+
+        .topic-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .topic-tag {
+            padding: 4px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .topic-title {
+            font-size: clamp(28px, 5vw, 40px);
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--text), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .topic-subtitle { font-size: 18px; color: var(--text-muted); margin-bottom: 20px; }
+
+        .topic-definition {
+            padding: 20px 24px;
+            background: var(--bg-card);
+            border-left: 3px solid var(--primary);
+            border-radius: 0 12px 12px 0;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .anchor-meta { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+
+        .stage-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 14px;
+        }
+
+        .stage-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .update-time { font-size: 13px; color: var(--text-sub); }
+
+        /* ========== ② 核心判断 ========== */
+        .judgment-box {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.08), rgba(124, 58, 237, 0.08));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .judgment-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .judgment-summary {
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            font-size: 16px;
+        }
+
+        .arguments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .argument-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+
+        .argument-label {
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .argument-fact {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .argument-interpretation {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .judgment-conclusion {
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        /* ========== ③ 深度内容 ========== */
+        .content-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+        .content-tab {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+        .content-tab:hover, .content-tab.active { background: var(--bg-card); color: var(--primary); }
+
+        .content-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .content-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s;
+        }
+
+        .content-card:hover { border-color: rgba(0, 212, 255, 0.2); }
+
+        .content-card.featured { border-left: 3px solid var(--primary); }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .content-title { font-size: 16px; font-weight: 500; }
+        .content-category {
+            padding: 2px 8px;
+            background: var(--bg-hover);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .content-excerpt {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .content-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        /* ========== ④ 多元视角 ========== */
+        .camps-topic {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 28px;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: 12px;
+        }
+
+        .camps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .camp-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .camp-card:hover { transform: translateY(-2px); }
+
+        .camp-card.active { border-color: var(--primary); }
+
+        .camp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .camp-name { font-size: 18px; font-weight: 600; }
+        .camp-count {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .camp-position {
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .camp-args {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .camp-args li {
+            padding: 6px 0;
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .camp-args li::before {
+            content: '•';
+            color: var(--primary);
+        }
+
+        .camp-bar {
+            height: 4px;
+            background: var(--bg-hover);
+            border-radius: 2px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .camp-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+
+        .btn-join {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-join:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--bg-dark);
+        }
+
+        .btn-join.joined {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--bg-dark);
+        }
+
+        /* ========== ⑤ 讨论区 ========== */
+        .discussion-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .discussion-tab {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .discussion-tab:hover, .discussion-tab.active {
+            background: var(--bg-card);
+            color: var(--primary);
+        }
+
+        .discussion-tab .count {
+            padding: 2px 8px;
+            background: var(--bg-hover);
+            border-radius: 100px;
+            font-size: 12px;
+        }
+
+        .comment-list { display: flex; flex-direction: column; gap: 16px; }
+
+        .comment-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .comment-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comment-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .comment-name { font-weight: 500; }
+        .comment-camp {
+            padding: 2px 8px;
+            background: var(--bg-hover);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .comment-time { font-size: 12px; color: var(--text-sub); }
+
+        .comment-content {
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .comment-action {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .comment-action:hover { color: var(--primary); }
+
+        footer { padding: 40px 0; text-align: center; color: var(--text-sub); font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+
+    <header class="header">
+        <div class="container">
+            <div class="brand">Topic<span>Camp</span></div>
+        </div>
+    </header>
+
+    <!-- ① 话题锚点 -->
+    <section class="module anchor-module" id="anchor">
+        <div class="container">
+            <div class="topic-tags" id="topic-tags"></div>
+            <h1 class="topic-title" id="topic-title"></h1>
+            <p class="topic-subtitle" id="topic-subtitle"></p>
+            <div class="topic-definition" id="topic-definition"></div>
+            <div class="anchor-meta">
+                <span class="stage-badge" id="stage-badge"></span>
+                <span class="update-time" id="update-time"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ② 核心判断 -->
+    <section class="module" id="judgment">
+        <div class="container">
+            <div class="module-header">
+                <div class="module-icon">💡</div>
+                <div class="module-title">
+                    <h2>核心判断</h2>
+                    <p>编辑观点，建立认知框架</p>
+                </div>
+            </div>
+            <div class="judgment-box" id="judgment-box"></div>
+        </div>
+    </section>
+
+    <!-- ③ 深度内容 -->
+    <section class="module" id="contents">
+        <div class="container">
+            <div class="module-header">
+                <div class="module-icon">📚</div>
+                <div class="module-title">
+                    <h2>深度内容</h2>
+                    <p>精选文章，限量展示</p>
+                </div>
+            </div>
+            <div class="content-tabs" id="content-tabs"></div>
+            <div class="content-list" id="content-list"></div>
+        </div>
+    </section>
+
+    <!-- ④ 多元视角 -->
+    <section class="module" id="camps">
+        <div class="container">
+            <div class="module-header">
+                <div class="module-icon">⚡</div>
+                <div class="module-title">
+                    <h2>多元视角</h2>
+                    <p>选择阵营，表达立场</p>
+                </div>
+            </div>
+            <div class="camps-topic" id="camps-topic"></div>
+            <div class="camps-grid" id="camps-grid"></div>
+        </div>
+    </section>
+
+    <!-- ⑤ 讨论区 -->
+    <section class="module" id="discussion">
+        <div class="container">
+            <div class="module-header">
+                <div class="module-icon">💬</div>
+                <div class="module-title">
+                    <h2>讨论区</h2>
+                    <p>阵营化讨论，观点交锋</p>
+                </div>
+            </div>
+            <div class="discussion-tabs" id="discussion-tabs"></div>
+            <div class="comment-list" id="comment-list"></div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">TopicCamp - 参与型话题纵深专题框架</div>
+    </footer>
+
+    <script src="config.js"></script>
+    <script>
+        const data = TOPIC_CAMP_CONFIG;
+
+        // ① 渲染锚点
+        document.getElementById('topic-tags').innerHTML = data.anchor.tags.map(t => 
+            `<span class="topic-tag">${t}</span>`).join('');
+        document.getElementById('topic-title').textContent = data.anchor.title;
+        document.getElementById('topic-subtitle').textContent = data.anchor.subtitle;
+        document.getElementById('topic-definition').textContent = data.anchor.definition;
+        document.getElementById('stage-badge').innerHTML = `<span>${data.anchor.stage}</span>`;
+        document.getElementById('update-time').textContent = `更新于 ${data.anchor.updatedAt}`;
+
+        // ② 渲染核心判断
+        const j = data.coreJudgment;
+        document.getElementById('judgment-box').innerHTML = `
+            <div class="judgment-title">${j.title}</div>
+            <div class="judgment-summary">${j.summary}</div>
+            <div class="arguments-list">${j.arguments.map(a => `
+                <div class="argument-item">
+                    <div class="argument-label">${a.label}</div>
+                    <div class="argument-fact">${a.fact}</div>
+                    <div class="argument-interpretation">${a.interpretation}</div>
+                </div>`).join('')}
+            </div>
+            <div class="judgment-conclusion">${j.conclusion}</div>`;
+
+        // ③ 渲染深度内容
+        document.getElementById('content-tabs').innerHTML = data.contents.categories.map((c, i) => 
+            `<button class="content-tab ${i === 0 ? 'active' : ''}">${c}</button>`).join('');
+        
+        document.getElementById('content-list').innerHTML = data.contents.featured.map(item => `
+            <div class="content-card featured">
+                <div class="content-header">
+                    <div class="content-title">${item.title}</div>
+                    <span class="content-category">${item.category}</span>
+                </div>
+                <div class="content-excerpt">${item.excerpt}</div>
+                <div class="content-meta">
+                    <span>${item.source}</span>
+                    <span>${item.date}</span>
+                </div>
+            </div>`).join('');
+
+        // ④ 渲染阵营
+        const total = data.camps.sides.reduce((sum, s) => sum + s.supporters, 0);
+        document.getElementById('camps-topic').textContent = data.camps.topic;
+        document.getElementById('camps-grid').innerHTML = data.camps.sides.map(camp => {
+            const percent = Math.round((camp.supporters / total) * 100);
+            return `
+            <div class="camp-card" data-camp="${camp.id}">
+                <div class="camp-header">
+                    <div class="camp-name" style="color: ${camp.color}">${camp.name}</div>
+                    <div class="camp-count">
+                        <span>👥</span>
+                        <span>${camp.supporters.toLocaleString()}</span>
+                    </div>
+                </div>
+                <div class="camp-position">${camp.position}</div>
+                <ul class="camp-args">${camp.arguments.map(a => `<li>${a}</li>`).join('')}</ul>
+                <div class="camp-bar">
+                    <div class="camp-bar-fill" style="width: ${percent}%; background: ${camp.color}"></div>
+                </div>
+                <button class="btn-join" onclick="joinCamp('${camp.id}')">加入阵营</button>
+            </div>`;
+        }).join('');
+
+        // ⑤ 渲染讨论区
+        const tabs = [{ id: 'all', name: '全部', count: data.discussion.totalComments }];
+        data.camps.sides.forEach(c => tabs.push({ id: c.id, name: c.name, count: 0 }));
+        
+        document.getElementById('discussion-tabs').innerHTML = tabs.map((t, i) => 
+            `<button class="discussion-tab ${i === 0 ? 'active' : ''}">
+                ${t.name}
+                <span class="count">${t.count}</span>
+            </button>`).join('');
+        
+        document.getElementById('comment-list').innerHTML = data.discussion.hotComments.map(c => {
+            const camp = data.camps.sides.find(s => s.id === c.campId);
+            return `
+            <div class="comment-item">
+                <div class="comment-header">
+                    <div class="comment-user">
+                        <div class="comment-avatar">${c.user[0]}</div>
+                        <span class="comment-name">${c.user}</span>
+                        <span class="comment-camp" style="color: ${camp?.color || 'inherit'}">${camp?.name || '游客'}</span>
+                    </div>
+                    <span class="comment-time">${c.time}</span>
+                </div>
+                <div class="comment-content">${c.content}</div>
+                <div class="comment-actions">
+                    <span class="comment-action">👍 ${c.likes}</span>
+                    <span class="comment-action">💬 回复</span>
+                </div>
+            </div>`;
+        }).join('');
+
+        // 加入阵营
+        function joinCamp(campId) {
+            document.querySelectorAll('.camp-card').forEach(card => {
+                card.classList.remove('active');
+                card.querySelector('.btn-join').textContent = '加入阵营';
+                card.querySelector('.btn-join').classList.remove('joined');
+            });
+            const card = document.querySelector(`[data-camp="${campId}"]`);
+            card.classList.add('active');
+            card.querySelector('.btn-join').textContent = '已加入';
+            card.querySelector('.btn-join').classList.add('joined');
+        }
+    </script>
+</body>
+</html>
